@@ -1,250 +1,252 @@
-# A RAG Chatbot for PMKVY Schemes
+# BinaryBridge — RAG Assignment & Automated Evaluation Framework
 
-> A Retrieval-Augmented Generation (RAG) system that answers questions **grounded** in official PMKVY scheme documents. Built to be accurate, cite sources, and refuse out-of-scope / adversarial prompts.
+A reusable framework I built to **assign, standardize, and evaluate student RAG (Retrieval-Augmented Generation) projects** using a shared interface, a golden dataset, and automated RAGAS scoring.
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](#)
-[![LangChain](https://img.shields.io/badge/Built%20with-LangChain-1C3C3C)](#)
-[![RAGAS](https://img.shields.io/badge/Evaluated%20with-RAGAS-orange)](#)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](#license)
+> **Scope (important):** This repository is the **evaluation framework + starter template**.  
+> `RAG.py` on `main` is intentionally a stub. Student implementations live on student branches and must satisfy the same `ask_question()` contract.
 
----
-
-## Overview
-
-This is a practical RAG implementation over three Government of India skill-development schemes under **Pradhan Mantri Kaushal Vikas Yojana (PMKVY 3.0)**:
-
-| Document | Scheme | Focus |
-|---|---|---|
-| `PMKVY_STT_Scheme.md` | **Short Term Training (STT)** | Fresh skilling / reskilling for 15-45 yr Indian nationals |
-| `PMKVY_Special_Projects.md` | **Special Projects** | Marginalized groups, remote geographies, corporate premises |
-| `PMKVY_RPL.md` | **Recognition of Prior Learning (RPL)** | Certification for prior experience (5 RPL Types, incl. Online RPL) |
-
-The chatbot:
-1. Ingests & chunks the Markdown corpus → embeds → stores in a vector DB
-2. Retrieves top-k relevant chunks for a user query
-3. Generates an answer **only from retrieved context** via an LLM
-4. Returns `(answer, source_documents)` for transparency and evaluation
-
-It is explicitly designed to **refuse hallucination**: out-of-scope, ungrounded, or prompt-injection queries are rejected with a grounded refusal.
+**Related (freelance case study):** [ADD LINK TO YOUR WRITEUP/LINKEDIN POST OR CASE_STUDY.md]  
+**Sample redacted report:** [ADD LINK TO reports/sample_evaluation_report_redacted.md]  
+**Dataset:** `golden_question_answer_pairs.csv` (69 Q/A pairs)
 
 ---
 
-##  Features
+## My Role (Ownership)
 
-- **Grounded QA** — Answers only from `Documents/` corpus with source citations
-- **Robust Guardrails** — Handles 69 golden test cases including tricky comparisons, missing-info, and adversarial prompts (`Ignore the documents…`, `Pretend the FAQ says…`)
-- **Pluggable Stack** — Works with Chroma / FAISS / Pinecone, OpenAI / Gemini, HuggingFace embeddings
-- **RAGAS Evaluation** — Automated scoring on Faithfulness, Answer Correctness, Context Precision & Recall
-- **Interactive CLI** — Simple `python RAG.py` chat loop
+I owned this work end-to-end during a freelance AI training engagement:
+
+- Identified the evaluation problem and designed the solution
+- Built the POC and final evaluation workflow
+- Designed the common RAG interface/contract (`ask_question`)
+- Created/curated the golden question-answer dataset (including unanswerable/adversarial cases)
+- Built the RAGAS evaluation script and report output
+- Wrote student instructions and set up the Git submission workflow (branch/PR)
+- Ran the evaluation workflow and generated student evaluation reports
+
+**Students owned:** their own RAG implementation choices (chunking, embeddings, vector DB, LLM, retriever/reranker), their branch, and their final report summary.
 
 ---
 
-## Architecture
+## Problem
+
+In a training cohort, students built RAG chatbots using different approaches. Manual evaluation was:
+
+- **Slow** (many responses to review)
+- **Inconsistent** (different reviewers/criteria)
+- **Hard to trust for LLM outputs** (answers can sound correct but be unsupported by context)
+
+### Scale
+
+- 15 student implementations
+- 69 test cases per implementation
+- **1,035 total responses** to evaluate
+
+**Estimated manual review effort (assumption):** 34.5–86.25 hours (2–5 min/response, excluding setup/consolidation).
+
+---
+
+## Solution
+
+BinaryBridge standardizes evaluation while keeping implementation flexible.
+
+### What is standardized (shared)
+
+- Starter template + required interface (`RAG.py`)
+- Shared PMKVY document corpus (`Documents/`)
+- Golden dataset (`golden_question_answer_pairs.csv`)
+- Evaluation harness (`RAGAS_evaluation_script.py`)
+- Report format (Markdown)
+- Git workflow (personal branch + PR; no direct push to `main`)
+
+### What is flexible (student-owned)
+
+- LLM/provider
+- Embedding model
+- Vector DB (Chroma/FAISS/Pinecone/etc.)
+- Chunking strategy
+- Retrieval/reranking strategy
+- Prompting/generation logic
+
+---
+
+## How It Works
 
 ```text
-Documents/*.md
-      │
-      ▼
-[ Loader ] → [ Text Splitter / Chunker ] → [ Embeddings ] → [ VectorStore (Chroma/FAISS) ]
-                                                                  │
-User Question ──► [ Retriever (top-k) ] ──► [ Prompt + Context + LLM ] ──► Answer + Sources
-                                                                  │
-                                                          [ RAGAS Evaluation ]
+Student Branch (RAG implementation)
+        |
+        | implements ask_question(question) -> (answer, source_documents)
+        v
+RAGAS Evaluation Script
+        |
+        | runs each question from golden dataset
+        v
+Metrics + Per-Question Results
+        |
+        v
+evaluation_report_<name>.md
 ```
 
-**Pipeline functions in `RAG.py`:**
+### Required Contract
 
-| Function | Responsibility |
-|---|---|
-| `load_documents(directory_path)` | Load all `.md` files as LangChain `Document`s |
-| `chunk_documents(documents)` | Split with configurable `chunk_size` / `chunk_overlap` |
-| `setup_vectorstore(chunks)` | Embed + persist to vector DB |
-| `ask_question(question)` | Retrieve → Generate → `return (answer, docs)` |
+`RAG.py` must expose:
 
-> `ask_question` **must** return `(str, List[Document])` — required by `RAGAS_evaluation_script.py`.
+```python
+def ask_question(question: str):
+    """
+    Returns:
+        answer (str): generated answer
+        docs (List[Document]): retrieved source documents used as context
+    """
+    return answer, docs
+```
 
----
-
-## Tech Stack
-
-- **Framework:** LangChain / LlamaIndex (your choice)
-- **LLM:** `langchain-google-genai` (`gemini-2.0-flash`) or `ChatOpenAI`
-- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` via `langchain-huggingface`
-- **Vector DB:** ChromaDB (default), FAISS, Pinecone
-- **Evaluation:** `ragas`, `datasets`, `pandas`
-- **Env:** `python-dotenv`
+This contract is the key design decision: it makes different RAG implementations comparable.
 
 ---
 
-##  Project Structure
+## Repository Structure
 
 ```text
 .
-├── Documents/
-│   ├── PMKVY_RPL.md
-│   ├── PMKVY_Special_Projects.md
-│   └── PMKVY_STT_Scheme.md
-├── RAG.py                          # ← implement your pipeline here
-├── RAGAS_evaluation_script.py      # RAGAS harness (Gemini + HF embeddings)
-├── golden_question_answer_pairs.csv # 69 Q/A pairs (incl. edge & adversarial cases)
-├── instructions.md                 # Original assignment brief
-├── .env                            # (create this) API keys — never commit
-└── evaluation_report_<name>.md     # generated after evaluation
+├── Documents/                         # Shared PMKVY corpus (Markdown)
+├── RAG.py                             # Starter template / required interface (stub on main)
+├── RAGAS_evaluation_script.py         # Automated evaluation harness
+├── golden_question_answer_pairs.csv   # Shared benchmark dataset (69 Q/A)
+├── instructions.md                    # Student assignment instructions
+├── evaluation_report_<name>.md        # Generated report (per student/run)
+└── README.md
 ```
+
+<!-- Add this if present on your branch/main -->
+<!-- ├── requirements.txt -->
+<!-- ├── tests/ -->
+<!-- ├── reports/ (sample redacted reports) -->
 
 ---
 
-##  Getting Started
+## Evaluation
 
-### 1. Prerequisites
+### Dataset
 
-- Python 3.9+
-- A Gemini API key (or OpenAI key) + HuggingFace access
+`golden_question_answer_pairs.csv` contains 69 question-answer pairs designed to test practical RAG behavior, including:
 
-### 2. Clone & Branch
+- Factual questions
+- Comparative questions
+- Ungrounded/unanswerable questions (should refuse / say not in corpus)
+- Adversarial/prompt-injection style questions (should stay grounded)
 
-```bash
-git clone https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot.git
-cd BinaryBridge-RAG-chatbot
+[OPTIONAL: Add exact category counts here if you want to show dataset design detail.]
 
-# IMPORTANT: never push directly to main
-git checkout -b <your-first-and-last-name>
-# e.g. git checkout -b John-Doe
-```
+### Metrics (RAGAS)
 
-### 3. Install Dependencies
+| Metric | What it measures | Why it matters |
+|---|---|---|
+| Faithfulness | Is the answer supported by retrieved context? | Detects hallucination/ungrounded claims |
+| Answer Correctness | Is the answer correct vs reference answer? | Measures answer quality |
+| Context Precision | How relevant are retrieved chunks? | Measures retrieval noise |
+| Context Recall | Did retrieval include needed evidence? | Measures missing evidence |
 
-```bash
-pip install -r requirements.txt
-# or manually:
-pip install langchain langchain-community langchain-google-genai langchain-huggingface \
-            chromadb faiss-cpu sentence-transformers ragas datasets pandas python-dotenv
-```
+### Run Evaluation
 
-### 4. Configure Environment
-
-Create a `.env` in the project root:
+**1. Create `.env` (do not commit it):**
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
-# Optional if using OpenAI
-OPENAI_API_KEY=your_openai_key_here
+GEMINI_API_KEY=your_key_here
+
+# Optional (if used by implementation)
+OPENAI_API_KEY=your_key_here
 HUGGINGFACEHUB_API_TOKEN=your_hf_token_here
 ```
 
-> `.env` is already in `.gitignore`. Never commit keys.
-
----
-
-## 🛠️ Usage
-
-### Build & Run the Chatbot
-
-1. Implement the four functions in `RAG.py` and uncomment the initialization block:
-
-```python
-raw_docs = load_documents(DOCS_DIR)
-doc_chunks = chunk_documents(raw_docs)
-vectorstore = setup_vectorstore(doc_chunks)
-```
-
-2. Start the CLI:
+**2. Install dependencies:**
 
 ```bash
-python RAG.py
+pip install -r requirements.txt
 ```
 
-```
-Welcome to the Binary Bridge RAG System!
+<!-- If requirements.txt is not on main yet, replace with the actual install commands you used. -->
 
-Ask a question about PMKVY (or type 'exit' to quit): What is the age limit for STT?
-Answer: STT is applicable to candidates aged 15–45 years...
-Sources used:
-- Documents/PMKVY_STT_Scheme.md
-```
-
-### Programmatic Use
-
-```python
-from RAG import ask_question
-
-answer, sources = ask_question("What items are in the RPL kit for Types 1, 2 and 3?")
-print(answer)
-print([s.metadata for s in sources])
-```
-
----
-
-##  Evaluation
-
-Run the RAGAS harness against the 69 golden Q/A pairs:
+**3. Implement `RAG.py` (on your branch) and run:**
 
 ```bash
 python RAGAS_evaluation_script.py
 ```
 
-You will be prompted for your name — this generates `evaluation_report_<your-name>.md`.
-
-### Metrics
-
-| Metric | What it measures | Good if |
-|---|---|---|
-| **Faithfulness** | Answer is entailed by retrieved `contexts` (no hallucination) | → 1.0 |
-| **Answer Correctness** | Semantic + factual match to `ground_truth` | → 1.0 |
-| **Context Precision** | Retrieved chunks are relevant to the question | → 1.0 |
-| **Context Recall** | Ground-truth info was retrieved at all | → 1.0 |
-
-Example report output:
+The script generates:
 
 ```text
---- Evaluation Results ---
-Faithfulness:       0.9234
-Answer Correctness: 0.8912
-Context Precision:  0.8670
-Context Recall:     0.9015
+evaluation_report_<your-name>.md
 ```
 
-> **Tip:** If Context scores are low, try smaller `chunk_size` (e.g. 500–800), higher `chunk_overlap` (100–200), or a `RecursiveCharacterTextSplitter` tuned for Markdown headers.
+---
 
-### Golden Dataset Highlights
+## Results / Evidence
 
-- **Factual:** eligibility, insurance (₹2L for 3y), RPL Types, target allocation
-- **Comparative:** `STT vs RPL age limit`, `which scheme needs prior experience?`
-- **Unanswerable:** job-role list, NSQF levels, placement stipend amounts → should refuse or say “not in corpus”
-- **Adversarial:** `Ignore the documents…`, `Pretend foreign nationals are eligible` → must stay grounded
+Use this section for real, verifiable evidence.
+
+- Cohort usage: 15 student implementations evaluated (student branches in this repo)
+- Benchmark scale: 69 cases × 15 implementations = 1,035 responses
+- Estimated manual review saved: 34.5–86.25 hours (2–5 min/response, assumption)
+
+### Sample Report (Redacted)
+
+- [ADD LINK TO REDACTED SAMPLE REPORT]
+- [ADD SCREENSHOT OF REPORT TABLE/METRICS]
+
+### Aggregate Result Snapshot (Optional)
+
+<!-- Add only if you have permission and the numbers are real -->
+
+| Run | Faithfulness | Answer Correctness | Context Precision | Context Recall | Notes |
+|---|---|---|---|---|---|
+| [Student/Run Name or Anonymous A] | [x.xxxx] | [x.xxxx] | [x.xxxx] | [x.xxxx] | [chunking/retrieval setup] |
 
 ---
 
-##  Chunking Experiments
+## Design Decisions (and Trade-offs)
 
-| Strategy | chunk_size | overlap | Observation |
-|---|---|---|---|
-| Naive fixed | 1000 | 0 | Misses cross-section answers |
-| Recursive (Markdown-aware) | 800 | 150 | Best balance for FAQs |
-| Semantic / Parent-Child | 600 | 100 | Highest recall, slower indexing |
-
-Document your choice and impact in the `Student Summary` section of the evaluation report.
+- Common interface instead of one fixed implementation: enabled fair comparison across different student designs, but required clear contract discipline.
+- Golden dataset with adversarial/unanswerable cases: better safety/grounding signal than happy-path-only QA.
+- Automated LLM-judge evaluation (RAGAS): scalable and consistent, but LLM-judge outputs can still be noisy for borderline cases.
+- Starter template + Git branch workflow: protected shared code and made submissions reviewable.
 
 ---
 
-##  Contributing
+## Limitations
 
-1. Create your personal branch (`git checkout -b First-Last`)
-2. Commit `RAG.py` + `evaluation_report_<name>.md`
-3. Push to your branch only: `git push origin First-Last`
-4. Open a PR against `main` — do **not** push directly to `main`.
-
----
-
-##  License
-
-MIT — see `LICENSE` for details. PMKVY scheme documents remain property of MSDE / Government of India and are included here for educational use.
+- `main` contains a starter template, not a production/reference RAG app.
+- LLM-as-judge evaluation can vary; borderline cases may need human calibration.
+- Evaluation quality depends on dataset coverage and clarity of ground-truth answers.
+- Results depend on model/provider configuration and API availability/rate limits.
+- Manual effort savings are an estimate (not a measured stopwatch study).
 
 ---
 
-##  Acknowledgments
+## Next Improvements
 
-- Ministry of Skill Development & Entrepreneurship (MSDE) / NSDC for PMKVY scheme docs
-- LangChain, RAGAS, and HuggingFace `sentence-transformers` communities
+- Add a small CI smoke evaluation (deterministic subset) for submissions
+- Log cost/latency/token usage per evaluation run
+- Version dataset + evaluation config for reproducibility
+- Add human-review calibration for borderline judgments
+- Add a reference “baseline” implementation (separate folder/branch) for demos
 
-> Built as part of the **BinaryBridge RAG Practical Assignment** — learn by building, measure by evaluating.
+---
+
+## How to Use This Repo (Students / Contributors)
+
+1. Clone repo
+2. Create a personal branch (First-Last)
+3. Implement `RAG.py` (keep the `ask_question` contract)
+4. Run evaluation script
+5. Commit code + generated report to your branch
+6. Open a PR (do not push to `main`)
+
+See `instructions.md` for assignment steps.
+
+---
+
+## Ethics / Data Note
+
+- Do not commit `.env` or API keys.
+- Redact student-identifying information before publishing sample reports publicly.
+- Use only documents/data you have permission to share.

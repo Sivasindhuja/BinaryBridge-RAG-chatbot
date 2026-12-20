@@ -9,7 +9,7 @@ A reusable framework I built to **assign, standardize, and evaluate student RAG 
 
 **Sample redacted report:** https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot/blob/Anand-Yelloju/evaluation_report_Anand-Yelloju.md  
 
-**Dataset:** `golden_question_answer_pairs.csv` (69 Q/A pairs)
+**Dataset:** `golden_question_answer_pairs.csv` (68 Q/A pairs)
 
 ---
 
@@ -130,7 +130,7 @@ This contract is the key design decision: it makes different RAG implementations
 
 ### Dataset
 
-`golden_question_answer_pairs.csv` contains 69 question-answer pairs designed to test practical RAG behavior, including:
+`golden_question_answer_pairs.csv` contains 68 question-answer pairs designed to test practical RAG behavior, including:
 
 - Factual questions
 - Comparative questions

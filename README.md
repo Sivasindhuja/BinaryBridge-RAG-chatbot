@@ -5,11 +5,9 @@ A reusable framework I built to **assign, standardize, and evaluate student RAG 
 > **Scope (important):** This repository is the **evaluation framework + starter template**.  
 > `RAG.py` on `main` is intentionally a stub. Student implementations live on student branches and must satisfy the same `ask_question()` contract.
 
-**Related (freelance case study):** https://docs.google.com/document/d/1ni_99lKSc-I8X-PUXILoDGBUVYZ4NQwRftbzOR2NKG8/edit?tab=t.0#heading=h.tssylccorl3y 
-
-**Sample redacted report:** https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot/blob/Anand-Yelloju/evaluation_report_Anand-Yelloju.md  
-
-**Dataset:** `golden_question_answer_pairs.csv` (69 Q/A pairs)
+**Related (freelance case study):** https://docs.google.com/document/d/1ni_99lKSc-I8X-PUXILoDGBUVYZ4NQwRftbzOR2NKG8/edit?usp=sharing  
+**Sample student evaluation report:** https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot/blob/Anand-Yelloju/evaluation_report_Anand-Yelloju.md  
+**Dataset:** `golden_question_answer_pairs.csv` (68 Q/A pairs)
 
 ---
 
@@ -40,10 +38,10 @@ In a training cohort, students built RAG chatbots using different approaches. Ma
 ### Scale
 
 - 15 student implementations
-- 69 test cases per implementation
-- **1,035 total responses** to evaluate
+- 68 test cases per implementation
+- **1,020 total responses** to evaluate
 
-**Estimated manual review effort (assumption):** 34.5–86.25 hours (2–5 min/response, excluding setup/consolidation).
+**Estimated manual review effort (assumption):** 34.0–85.0 hours (2–5 min/response, excluding setup/consolidation).
 
 ---
 
@@ -113,16 +111,14 @@ This contract is the key design decision: it makes different RAG implementations
 ├── Documents/                         # Shared PMKVY corpus (Markdown)
 ├── RAG.py                             # Starter template / required interface (stub on main)
 ├── RAGAS_evaluation_script.py         # Automated evaluation harness
-├── golden_question_answer_pairs.csv   # Shared benchmark dataset (69 Q/A)
+├── golden_question_answer_pairs.csv   # Shared benchmark dataset (68 Q/A)
 ├── instructions.md                    # Student assignment instructions
-├── evaluation_report_<name>.md        # Generated report (per student/run)
+├── requirements.txt                   # Framework/evaluation dependencies
+├── .env.example                       # Environment variable template
 └── README.md
 ```
 
-<!-- Add this if present on your branch/main -->
-<!-- ├── requirements.txt -->
-<!-- ├── tests/ -->
-<!-- ├── reports/ (sample redacted reports) -->
+Student implementations and generated `evaluation_report_<name>.md` files are created on student branches.
 
 ---
 
@@ -130,14 +126,12 @@ This contract is the key design decision: it makes different RAG implementations
 
 ### Dataset
 
-`golden_question_answer_pairs.csv` contains 69 question-answer pairs designed to test practical RAG behavior, including:
+`golden_question_answer_pairs.csv` contains 68 question-answer pairs designed to test practical RAG behavior, including:
 
 - Factual questions
 - Comparative questions
 - Ungrounded/unanswerable questions (should refuse / say not in corpus)
 - Adversarial/prompt-injection style questions (should stay grounded)
-
-[OPTIONAL: Add exact category counts here if you want to show dataset design detail.]
 
 ### Metrics (RAGAS)
 
@@ -157,7 +151,7 @@ GEMINI_API_KEY=your_key_here
 
 # Optional (if used by implementation)
 OPENAI_API_KEY=your_key_here
-HUGGINGFACEHUB_API_TOKEN=your_hf_token_here
+HUGGINGFACEHUB_API_TOKEN=your_huggingface_token_here
 ```
 
 **2. Install dependencies:**
@@ -165,8 +159,6 @@ HUGGINGFACEHUB_API_TOKEN=your_hf_token_here
 ```bash
 pip install -r requirements.txt
 ```
-
-<!-- If requirements.txt is not on main yet, replace with the actual install commands you used. -->
 
 **3. Implement `RAG.py` (on your branch) and run:**
 
@@ -184,24 +176,13 @@ evaluation_report_<your-name>.md
 
 ## Results / Evidence
 
-Use this section for real, verifiable evidence.
-
 - Cohort usage: 15 student implementations evaluated (student branches in this repo)
-- Benchmark scale: 69 cases × 15 implementations = 1,035 responses
-- Estimated manual review saved: 34.5–86.25 hours (2–5 min/response, assumption)
+- Benchmark scale: 68 cases × 15 implementations = 1,020 responses
+- Estimated manual review saved: 34.0–85.0 hours (2–5 min/response, assumption)
 
-### Sample Report (Redacted)
+### Sample Report
 
-- [ADD LINK TO REDACTED SAMPLE REPORT]
-- [ADD SCREENSHOT OF REPORT TABLE/METRICS]
-
-### Aggregate Result Snapshot (Optional)
-
-<!-- Add only if you have permission and the numbers are real -->
-
-| Run | Faithfulness | Answer Correctness | Context Precision | Context Recall | Notes |
-|---|---|---|---|---|---|
-| [Student/Run Name or Anonymous A] | [x.xxxx] | [x.xxxx] | [x.xxxx] | [x.xxxx] | [chunking/retrieval setup] |
+- Sample student evaluation report (Anand Yelloju branch): https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot/blob/Anand-Yelloju/evaluation_report_Anand-Yelloju.md
 
 ---
 

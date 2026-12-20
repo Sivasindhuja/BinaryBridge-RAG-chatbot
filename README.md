@@ -5,8 +5,8 @@ A reusable framework I built to **assign, standardize, and evaluate student RAG 
 > **Scope (important):** This repository is the **evaluation framework + starter template**.  
 > `RAG.py` on `main` is intentionally a stub. Student implementations live on student branches and must satisfy the same `ask_question()` contract.
 
-**Related (freelance case study):** [ADD LINK TO YOUR WRITEUP/LINKEDIN POST OR CASE_STUDY.md]  
-**Sample redacted report:** [ADD LINK TO reports/sample_evaluation_report_redacted.md]  
+**Related (freelance case study):** https://docs.google.com/document/d/1ni_99lKSc-I8X-PUXILoDGBUVYZ4NQwRftbzOR2NKG8/edit?tab=t.0#heading=h.tssylccorl3y 
+**Sample redacted report:** https://github.com/Sivasindhuja/BinaryBridge-RAG-chatbot/blob/Anand-Yelloju/evaluation_report_Anand-Yelloju.md  
 **Dataset:** `golden_question_answer_pairs.csv` (69 Q/A pairs)
 
 ---
